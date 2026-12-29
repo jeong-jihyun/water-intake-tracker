@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Switch } from './ui';
-import { pushKey, subscribe } from '@/lib/push';
+import { pushKey, subscribe, worker } from '@/lib/push';
 import { savePrefs, say, setSnooze, useNow, useStore } from '@/lib/store';
 import { EVERY, reminderTimes, whenLabel, windowError } from '@/lib/sip';
 
@@ -31,9 +31,9 @@ export function Remind() {
       const p = await Notification.requestPermission();
       setAble(can());
       if (p !== 'granted') { say('알림을 허용해야 켤 수 있어요'); return; }
-      await subscribe(await navigator.serviceWorker.ready);
+      await subscribe(await worker());
       if (await savePrefs({ reminder: { ...r, on } })) say('알림을 켰어요');
-    } catch { say('알림을 켜지 못했어요. 인터넷을 확인하고 다시 눌러 주세요'); } finally { setBusy(false); }
+    } catch { say('알림을 켜지 못했어요. 인터넷을 확인하고 앱을 다시 연 뒤 눌러 주세요'); } finally { setBusy(false); }
   }
   function times() {
     const s = start.current!.value, e = end.current!.value;

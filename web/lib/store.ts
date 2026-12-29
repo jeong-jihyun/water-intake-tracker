@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import * as db from './db.ts';
 import { pickNew, type Read } from './backup.ts';
-import { syncPush } from './push.ts';
+import { syncPush, worker } from './push.ts';
 import { DEFAULT_CAFFEINE, DEFAULT_CUPS, DEFAULT_REMINDER, fixCups, type Cup, type Drink, type Entry, type Reminder } from './sip.ts';
 
 type Toast = { id: number; text: string; undo?: () => Promise<void> };
@@ -36,9 +36,10 @@ async function load() {
 /** 기록이나 설정이 바뀌면 서버의 알림 시각을 다시 맞춘다. 실패하면 앱을 열거나 인터넷이 이어질 때 다시 한다 */
 export async function remind() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || process.env.NODE_ENV !== 'production') return;
-  const reg = await navigator.serviceWorker.ready;
-  if (!state.reminder.on && !(await reg.pushManager.getSubscription())) return;
-  try { await syncPush(reg); set({ late: false }); } catch { set({ late: state.reminder.on }); }
+  try {
+    const reg = await worker();
+    if (!state.reminder.on && !(await reg.pushManager.getSubscription())) return;
+    await syncPush(reg); set({ late: false }); } catch { set({ late: state.reminder.on }); }
 }
 export async function setSnooze(at?: Date) {
   const snooze = at?.toISOString();

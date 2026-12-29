@@ -24,6 +24,9 @@ export async function subscribe(reg: ServiceWorkerRegistration) {
   }
 }
 
+/** 서비스 워커를 기다린다. 등록이 안 되는 기기에서 끝없이 멈춰 있지 않게 한다 */
+export const worker = () => Promise.race([navigator.serviceWorker.ready, new Promise<never>((_, no) => setTimeout(() => no(new Error('서비스 워커 없음')), 10_000))]);
+
 let last = '';
 let line: Promise<unknown> = Promise.resolve();
 /** 지금 기록과 설정으로 앞으로의 알림 시각을 다시 보낸다. 차례대로 하므로 마지막 것이 남는다 */

@@ -56,5 +56,7 @@ f.st.down = true; await p.getByRole('button', { name: '3시간' }).click(); awai
 f.st.down = false; await p.evaluate(() => window.dispatchEvent(new Event('online'))); await p.getByText('알림 서버에 연결하지 못했어요. 인터넷이').waitFor({ state: 'detached' }); ok('이어지면 다시 맞춤');
 await p.getByRole('switch', { name: /알림 받기/ }).click(); await till(() => f.calls.at(-1).op === 'off', '끄기'); ok('끄면 서버에서 지움');
 await p.goto(f.base); await p.getByText('알림 꺼짐').waitFor();
+const c2 = await b.newContext({ locale: 'ko-KR', permissions: ['notifications'], serviceWorkers: 'block' }); await c2.addInitScript(fakeSub);
+const p2 = await c2.newPage(); await p2.goto(`${f.base}/settings#remind`); await p2.getByRole('switch', { name: /알림 받기/ }).click(); await p2.getByText('알림을 켜지 못했어요').waitFor({ timeout: 15000 }); ok('준비가 안 된 기기에서는 이유를 알려 줌');
 assert.deepEqual(errs, []);
 console.log('모두 통과'); await b.close(); f.close();
