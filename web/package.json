@@ -3,12 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/build-sw.mjs && next dev",
+    "build": "node scripts/build-sw.mjs && next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p sw",
     "test": "node --test tests/*.test.ts",
-    "check:flow": "node scripts/flow.mjs && node scripts/prefs.mjs && node scripts/offline.mjs",
+    "check:flow": "node scripts/flow.mjs && node scripts/prefs.mjs && node scripts/offline.mjs && node scripts/remind.mjs && node scripts/backup.mjs",
     "check:layout": "node scripts/check-layout.mjs"
   },
   "dependencies": {
@@ -21,6 +21,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
     "playwright": "^1.66.1",
     "typescript": "^7.1.2"
   }

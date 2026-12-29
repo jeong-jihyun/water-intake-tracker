@@ -5,3 +5,4 @@ next-env.d.ts
 layout-check/
 .vercel/
 .env*
+public/sw.js

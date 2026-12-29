@@ -1,0 +1,1 @@
+{ "extends": "../tsconfig.json", "compilerOptions": { "lib": ["ES2024", "WebWorker"], "types": [], "incremental": false, "plugins": [] }, "include": ["./*.ts"], "exclude": [] }

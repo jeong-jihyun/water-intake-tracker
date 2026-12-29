@@ -1,9 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Install } from '@/components/Install';
+import { Backup } from '@/components/Backup';
+import { Remind } from '@/components/Remind';
 import { CupSheet } from '@/components/CupSheet';
-import { Sheet, Switch } from '@/components/ui';
-import { say, savePrefs, useStore, wipe } from '@/lib/store';
+import { Switch } from '@/components/ui';
+import { say, savePrefs, useStore } from '@/lib/store';
 import { CAFFEINE, DEFAULT_CAFFEINE, MAX_CUPS, MAX_GOAL, MAX_HOME, MIN_GOAL, goalError, num, type Cup } from '@/lib/sip';
 
 const LOOKS = [['auto', '기기 설정대로'], ['light', '밝게'], ['dark', '어둡게']] as const;
@@ -28,12 +30,11 @@ function Goal({ goal }: { goal: number }) {
 }
 
 export default function Settings() {
-  const { ready, entries, cups, goal, caffeine, look } = useStore();
+  const { ready, cups, goal, caffeine, look } = useStore();
   const [last, setLast] = useState(2000);
   const [cup, setCup] = useState<Cup | 'new' | null>(null);
-  const [asking, setAsking] = useState(false);
   useEffect(() => { if (goal) setLast(goal); }, [goal]);
-  useEffect(() => { if (ready && location.hash === '#cups') document.getElementById('cups')?.scrollIntoView(); }, [ready]);
+  useEffect(() => { if (ready && location.hash) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView()); }, [ready]);
   function toggleHome(c: Cup) {
     const n = cups.filter((x) => x.onHome).length;
     if (!c.onHome && n >= MAX_HOME) return say('홈에는 3개까지 보여요. 먼저 하나를 숨겨 주세요');
@@ -49,6 +50,7 @@ export default function Settings() {
             <h2>하루 목표</h2>
             <div className="card"><Switch on={!!goal} onChange={(v) => savePrefs({ goal: v ? last : undefined })} title="목표 사용" note={goal ? '끄면 마신 양만 보여요' : '켜면 컵에 목표선이 생겨요'} />{goal && <Goal goal={goal} />}</div>
           </section>
+          <Remind />
           <section className="sec" id="cups">
             <div className="hd"><h2>내 컵</h2>{cups.length < MAX_CUPS ? <button className="lnk" onClick={() => setCup('new')}>컵 추가</button> : <span className="mute">6개까지</span>}</div>
             <div className="card div pad">
@@ -69,14 +71,10 @@ export default function Settings() {
             </div>
           </section>
           <Install />
-          <section className="sec">
-            <h2>내 기록</h2>
-            <div className="card"><p className="mute gap">기록 {num(entries.length)}개가 이 기기에만 저장돼 있어요. 브라우저 데이터를 지우면 함께 사라져요.</p><button className="btn bad" disabled={!entries.length} onClick={() => setAsking(true)}>모든 기록 지우기</button></div>
-          </section>
+          <Backup />
         </div>
       </div>}
       {cup && <CupSheet cup={cup === 'new' ? undefined : cup} onClose={() => setCup(null)} />}
-      {asking && <Sheet title="모든 기록을 지울까요?" onClose={() => setAsking(false)}><p className="gap">기록 {num(entries.length)}개가 지워져요. 컵과 목표는 남아요.</p><div className="row2"><button className="btn sub" autoFocus onClick={() => setAsking(false)}>취소</button><button className="btn bad" onClick={() => { setAsking(false); wipe(); }}>모두 지우기</button></div></Sheet>}
     </>
   );
 }

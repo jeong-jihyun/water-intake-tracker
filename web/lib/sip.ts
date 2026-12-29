@@ -127,6 +127,39 @@ export const addMonth = (month: string, n: number) => {
 /** 막대 위 글자. 1,950을 2.0L로 올려 적으면 목표를 채운 것처럼 보이므로 버림한다 */
 export const liters = (ml: number) => `${(Math.floor(ml / 100) / 10).toFixed(1)}L`;
 
+export type Reminder = { on: boolean; everyMin: number; start: string; end: string; /** 목표를 채우면 그날은 쉬기 */ rest: boolean };
+export const DEFAULT_REMINDER: Reminder = { on: false, everyMin: 60, start: '09:00', end: '21:00', rest: true };
+export const EVERY = [[60, '1시간'], [90, '1시간 30분'], [120, '2시간'], [180, '3시간']] as const;
+export const REMIND_DAYS = 7;
+export const windowError = (start: string, end: string) => (/^\d{2}:\d{2}$/.test(start) && /^\d{2}:\d{2}$/.test(end) && start < end ? '' : '끝 시간은 시작보다 늦어야 해요');
+
+/** 앞으로 7일 동안 알림을 보낼 때. 마지막으로 마신 때부터 다시 세고, 정한 시간대 밖에는 보내지 않는다 */
+export function reminderTimes(list: Entry[], r: Reminder, now: Date, goal?: number, snooze?: Date): Date[] {
+  if (!r.on || r.everyMin < 15 || windowError(r.start, r.end)) return [];
+  const today = dayOf(now);
+  const out: Date[] = [];
+  for (let i = 0; i < REMIND_DAYS; i++) {
+    const day = addDays(today, i);
+    const from = new Date(`${day}T${r.start}`);
+    const to = new Date(`${day}T${r.end}`);
+    let t = from;
+    if (!i) {
+      const mine = onDay(list, day);
+      if (goal && r.rest && total(mine) >= goal) continue;
+      if (mine.length) {
+        const next = new Date(+new Date(mine[0].consumedAt) + r.everyMin * 60_000);
+        if (next > from) t = next;
+      }
+    }
+    for (; t <= to; t = new Date(+t + r.everyMin * 60_000)) if (t > now) out.push(t);
+  }
+  return snooze && snooze > now ? [snooze, ...out.filter((t) => t > snooze)] : out;
+}
+export function whenLabel(t: Date, now: Date) {
+  const d = dayOf(t), today = dayOf(now);
+  return `${d === today ? '' : d === addDays(today, 1) ? '내일 ' : `${dayLabel(d)} `}${timeLabel(timeOf(t))}`;
+}
+
 export const num = (n: number) => Math.round(n).toLocaleString('ko-KR');
 export function dayLabel(day: string) {
   return new Date(`${day}T12:00`).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });

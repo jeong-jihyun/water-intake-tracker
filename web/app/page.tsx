@@ -2,16 +2,17 @@
 import Link from 'next/link';
 import { useEffect } from 'react';
 import { EntryList } from '@/components/EntryList';
-import { BigCup, CupIcon, Logo } from '@/components/ui';
+import { BigCup, CupIcon, Icon, Logo } from '@/components/ui';
 import { addEntry, useNow, useStore } from '@/lib/store';
-import { dayLabel, dayOf, num, onDay, SHORTCUT_ML, stamp, total, type Cup } from '@/lib/sip';
+import { dayLabel, dayOf, num, onDay, reminderTimes, SHORTCUT_ML, whenLabel, stamp, total, type Cup } from '@/lib/sip';
 
 export default function Home() {
-  const { ready, broken, entries, cups, goal } = useStore();
+  const { ready, broken, entries, cups, goal, reminder, snooze } = useStore();
   const now = useNow();
   const day = now ? dayOf(now) : '';
   const list = onDay(entries, day);
   const ml = total(list);
+  const next = now && reminderTimes(entries, reminder, now, goal, snooze ? new Date(snooze) : undefined)[0];
   const quick = (c: Cup) => {
     const done = goal && ml < goal && ml + c.amountMl >= goal;
     return addEntry({ consumedAt: stamp(new Date()), amountMl: c.amountMl, beverageType: '물' }, `${num(c.amountMl)}ml 기록${done ? ', 오늘 목표를 채웠어요' : '했어요'}`);
@@ -34,6 +35,7 @@ export default function Home() {
             <p className="mute">오늘 마신 양</p>
             <p className="big">{num(ml)}<small>ml</small></p>
             <p className={goal && ml >= goal ? 'left ok' : 'left'}>{goal ? (ml >= goal ? '오늘 목표를 채웠어요' : `목표까지 ${num(goal - ml)}ml`) : ready ? `${list.length}번 기록` : ' '}</p>
+            {ready && now && <Link className="next" href="/settings#remind"><Icon name="bell" /><span>{next ? <>다음 알림<br />{whenLabel(next, now)}</> : reminder.on ? '오늘 알림 끝' : '알림 꺼짐'}</span></Link>}
           </div>
         </div>
         <div>

@@ -1,9 +1,11 @@
 // 2단계 점검: 목표, 내 컵, 카페인, 밝기, 통계. 먼저 npm run build && npx next start
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { stubPush } from './fake-push.mjs';
 const base = process.argv[2] ?? 'http://localhost:3000';
 const b = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+await stubPush(c);
 const p = await c.newPage();
 const errs = [];
 p.on('pageerror', (e) => errs.push(String(e)));

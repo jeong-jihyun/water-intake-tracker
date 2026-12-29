@@ -5,6 +5,7 @@
 // 점검 항목: 페이지 열림(200), 스타일 적용, 가로 넘침, 화면 밖으로 나간 요소, 깨진 그림, 콘솔 오류,
 //            .narrow 묶음 안 요소들의 오른쪽 끝이 서로 맞는지(폭 규칙)
 import { chromium } from "playwright";
+import { stubPush } from './fake-push.mjs';
 import fs from "node:fs";
 import path from "node:path";
 
@@ -23,6 +24,7 @@ const shots = {};
 
 for (const [w, h] of sizes) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+  await stubPush(ctx);
   const page = await ctx.newPage();
   let consoleErrors = [];
   page.on("console", (m) => { if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) consoleErrors.push(m.text().slice(0, 160)); });

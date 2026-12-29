@@ -4,7 +4,7 @@ import { cupScale, num } from '@/lib/sip';
 
 const PATHS = {
   home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', log: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', stats: 'M5 20v-7M12 20V5M19 20v-11',
-  settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.8v4.4M9 14.8v4.4', plus: 'M12 5v14M5 12h14', next: 'M9 5l7 7-7 7', prev: 'M15 5l-7 7 7 7', close: 'M6 6l12 12M18 6L6 18',
+  bell: 'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4', settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.8v4.4M9 14.8v4.4', plus: 'M12 5v14M5 12h14', next: 'M9 5l7 7-7 7', prev: 'M15 5l-7 7 7 7', close: 'M6 6l12 12M18 6L6 18',
 };
 export const Icon = ({ name }: { name: keyof typeof PATHS }) => <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d={PATHS[name]} /></svg>;
 
