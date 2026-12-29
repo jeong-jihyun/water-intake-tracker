@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { Install } from '@/components/Install';
 import { CupSheet } from '@/components/CupSheet';
 import { Sheet, Switch } from '@/components/ui';
 import { say, savePrefs, useStore, wipe } from '@/lib/store';
@@ -67,6 +68,7 @@ export default function Settings() {
               {caffeine.length > 0 && <><p className="f">카페인으로 셀 음료</p><div className="chips" role="group" aria-label="카페인으로 셀 음료">{CAFFEINE.map((d) => <button key={d} aria-pressed={caffeine.includes(d)} onClick={() => savePrefs({ caffeine: CAFFEINE.filter((x) => (x === d) !== caffeine.includes(x)) })}>{d}</button>)}</div><p className="mute caf">보리차처럼 카페인이 없는 차를 주로 마시면 ‘차’를 빼 주세요.</p></>}
             </div>
           </section>
+          <Install />
           <section className="sec">
             <h2>내 기록</h2>
             <div className="card"><p className="mute gap">기록 {num(entries.length)}개가 이 기기에만 저장돼 있어요. 브라우저 데이터를 지우면 함께 사라져요.</p><button className="btn bad" disabled={!entries.length} onClick={() => setAsking(true)}>모든 기록 지우기</button></div>

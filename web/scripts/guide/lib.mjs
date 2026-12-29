@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 const out = process.argv[2] ?? 'guide';
 export const base = process.argv[3] ?? 'http://localhost:3000';
 export const b = await chromium.launch({ ...(process.env.CHROMIUM_PATH && { executablePath: process.env.CHROMIUM_PATH }), args: ['--lang=ko-KR'], env: { ...process.env, LANGUAGE: 'ko_KR', LANG: 'ko_KR.UTF-8' } });
-export const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+export const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, userAgent: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36', hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
 export const p = await c.newPage();
 export const btn = (n, o) => p.getByRole('button', { name: n, ...o });
 const ready = '.quick button:not([disabled]), .sec, .nums, .sum';

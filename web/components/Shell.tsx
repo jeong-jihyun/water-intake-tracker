@@ -13,6 +13,14 @@ export function Shell({ children }: { children: ReactNode }) {
   const { toast, broken } = useStore();
   const [adding, setAdding] = useState(false);
   useEffect(boot, []);
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(async (r) => {
+      await document.fonts.ready;
+      const paths = performance.getEntriesByType('resource').map((e) => new URL(e.name)).filter((u) => u.origin === location.origin).map((u) => u.pathname);
+      r.active?.postMessage({ type: 'open', paths });
+    }).catch(() => { /* 담아 두지 못해도 인터넷이 있으면 그대로 쓸 수 있다 */ });
+  }, []);
   return (
     <div id="app">
       <nav aria-label="메뉴">

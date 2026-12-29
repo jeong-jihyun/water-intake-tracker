@@ -63,6 +63,8 @@ export function cupScale(ml: number, goal?: number) {
   return { top, marks };
 }
 
+/** 아이콘을 길게 눌러 기록하는 양 */
+export const SHORTCUT_ML = [200, 350, 500];
 export const MIN_GOAL = 100;
 export const MAX_GOAL = 10000;
 export const MAX_CUPS = 6;

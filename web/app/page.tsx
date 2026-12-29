@@ -1,9 +1,10 @@
 'use client';
 import Link from 'next/link';
+import { useEffect } from 'react';
 import { EntryList } from '@/components/EntryList';
 import { BigCup, CupIcon, Logo } from '@/components/ui';
 import { addEntry, useNow, useStore } from '@/lib/store';
-import { dayLabel, dayOf, num, onDay, stamp, total, type Cup } from '@/lib/sip';
+import { dayLabel, dayOf, num, onDay, SHORTCUT_ML, stamp, total, type Cup } from '@/lib/sip';
 
 export default function Home() {
   const { ready, broken, entries, cups, goal } = useStore();
@@ -15,6 +16,14 @@ export default function Home() {
     const done = goal && ml < goal && ml + c.amountMl >= goal;
     return addEntry({ consumedAt: stamp(new Date()), amountMl: c.amountMl, beverageType: '물' }, `${num(c.amountMl)}ml 기록${done ? ', 오늘 목표를 채웠어요' : '했어요'}`);
   };
+  // 아이콘을 길게 눌러 들어오면 바로 기록한다. 주소를 먼저 지워 새로 고쳐도 두 번 적히지 않게 한다
+  useEffect(() => {
+    if (!ready || broken) return;
+    const ml = Number(new URLSearchParams(location.search).get('ml'));
+    if (!SHORTCUT_ML.includes(ml)) return;
+    history.replaceState(history.state, '', '/');
+    addEntry({ consumedAt: stamp(new Date()), amountMl: ml, beverageType: '물' }, `${num(ml)}ml 기록했어요`);
+  }, [ready, broken]);
   return (
     <>
       <div className="top"><div className="mark"><Logo size={34} /><b>물한잔</b></div><span className="mute date">{day && dayLabel(day)}</span></div>
