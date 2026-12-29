@@ -53,6 +53,10 @@ export function BigCup({ ml, goal }: { ml: number; goal?: number }) {
   );
 }
 
+export function Switch({ on, onChange, title, note }: { on: boolean; onChange: (v: boolean) => void; title: string; note?: string }) {
+  return <button type="button" className="sw" role="switch" aria-checked={on} onClick={() => onChange(!on)}><span><b>{title}</b>{note && <span className="mute">{note}</span>}</span><i /></button>;
+}
+
 /** 아래에서 올라오는 창. 폰의 뒤로 가기, Esc, 바깥 누르기로 닫힌다 */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);

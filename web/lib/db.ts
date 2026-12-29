@@ -1,7 +1,8 @@
 // 기기 안 데이터베이스(IndexedDB). 서비스 워커에서도 쓸 수 있도록 화면 코드에 기대지 않는다.
-import type { Cup, Entry } from './sip.ts';
+import type { Cup, Drink, Entry } from './sip.ts';
 
-export type Settings = { dailyGoalMl?: number; cups: Cup[] };
+export type Look = 'auto' | 'light' | 'dark';
+export type Settings = { dailyGoalMl?: number; cups: Cup[]; caffeine?: Drink[]; look?: Look };
 const NAME = 'mul-hanjan';
 let opening: Promise<IDBDatabase> | null = null;
 
@@ -37,3 +38,11 @@ export const allEntries = () => run<Entry[]>('readonly', (t) => t.objectStore('e
 export const putEntry = (e: Entry) => run('readwrite', (t) => t.objectStore('entries').put(e));
 export const removeEntry = (id: string) => run('readwrite', (t) => t.objectStore('entries').delete(id));
 export const getSettings = () => run<Settings | undefined>('readonly', (t) => t.objectStore('kv').get('settings'));
+export const putSettings = (s: Settings) => run('readwrite', (t) => t.objectStore('kv').put(s, 'settings'));
+export const clearEntries = () => run('readwrite', (t) => t.objectStore('entries').clear());
+/** 여러 기록을 한꺼번에. 하나라도 실패하면 모두 넣지 않는다 */
+export const putEntries = (list: Entry[]) => run('readwrite', (t) => {
+  const s = t.objectStore('entries');
+  list.forEach((e) => s.put(e));
+  return s.count();
+});

@@ -29,7 +29,7 @@ await p.fill('#time', '23:00'); await p.fill('#amount', '300'); await btn('기�
 assert.match(await p.textContent('#when-err'), /앞선/); console.log('확인: 잘못된 양과 앞날 막기');
 await p.fill('#time', '09:05'); await btn('커피').click(); await btn('기록하기').click();
 await is('1,000ml', '직접 넣기'); assert.equal(await sheet.count(), 0);
-assert.match(await p.locator('.ent').last().textContent(), /오전 9:05커피300ml/);
+assert.match(await p.locator('.ent').last().textContent(), /오전 9:05커피카페인300ml/);
 
 await btn('추가').click(); await p.goBack(); await sheet.waitFor({ state: 'detached' });
 assert.equal(new URL(p.url()).pathname, '/'); console.log('확인: 뒤로 가기는 창만 닫음');

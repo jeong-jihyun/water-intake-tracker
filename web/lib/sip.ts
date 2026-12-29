@@ -63,6 +63,68 @@ export function cupScale(ml: number, goal?: number) {
   return { top, marks };
 }
 
+export const MIN_GOAL = 100;
+export const MAX_GOAL = 10000;
+export const MAX_CUPS = 6;
+export const MAX_HOME = 3;
+/** 카페인으로 셀 수 있는 음료. 보리차처럼 카페인이 없는 차를 주로 마시면 '차'를 뺄 수 있다 */
+export const CAFFEINE: Drink[] = ['차', '커피', '기타'];
+export const DEFAULT_CAFFEINE: Drink[] = ['차', '커피'];
+export const hasCaffeine = (e: Entry, drinks: Drink[]) => !!e.beverageType && drinks.includes(e.beverageType);
+
+export function goalError(ml: number) {
+  return Number.isInteger(ml) && ml >= MIN_GOAL && ml <= MAX_GOAL ? '' : '100ml에서 10,000ml 사이로 넣어 주세요';
+}
+export function cupNameError(name: string) {
+  return name.trim() && name.trim().length <= 10 ? '' : '컵 이름을 10자 안으로 넣어 주세요';
+}
+/** 홈에 보이는 컵은 1개에서 3개. 지우고 나서 하나도 없으면 첫 컵을 보인다 */
+export function fixCups(cups: Cup[]): Cup[] {
+  if (!cups.length || cups.some((c) => c.onHome)) return cups;
+  return cups.map((c, i) => (i ? c : { ...c, onHome: true }));
+}
+
+/** 날짜마다 마신 양 */
+export function totals(list: Entry[]) {
+  const m = new Map<string, number>();
+  for (const e of list) m.set(entryDay(e), (m.get(entryDay(e)) ?? 0) + e.amountMl);
+  return m;
+}
+/** 하루 평균은 기록이 있는 날만 센다 */
+export function summary(sums: Map<string, number>, days: string[], goal?: number) {
+  const got = days.map((d) => sums.get(d) ?? 0).filter((v) => v > 0);
+  return {
+    days: got.length,
+    average: got.length ? got.reduce((s, v) => s + v, 0) / got.length : 0,
+    hit: goal ? got.filter((v) => v >= goal).length : 0,
+  };
+}
+/** 이어서 목표를 채운 날. 오늘을 아직 못 채웠으면 어제부터 센다 */
+export function streak(sums: Map<string, number>, goal: number, today: string) {
+  let n = 0;
+  let d = (sums.get(today) ?? 0) >= goal ? today : addDays(today, -1);
+  while ((sums.get(d) ?? 0) >= goal) { n++; d = addDays(d, -1); }
+  return n;
+}
+export function byDrink(list: Entry[]) {
+  return [...DRINKS, undefined]
+    .map((d) => ({ name: d ?? '종류 없음', drink: d, ml: total(list.filter((e) => e.beverageType === d)) }))
+    .filter((x) => x.ml > 0)
+    .sort((a, b) => b.ml - a.ml);
+}
+export const last7 = (today: string) => Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+export const isMonth = (s: string | null | undefined): s is string => !!s && isDay(`${s}-01`);
+export function monthDays(month: string) {
+  const [y, m] = month.split('-').map(Number);
+  return Array.from({ length: new Date(y, m, 0).getDate() }, (_, i) => `${month}-${p2(i + 1)}`);
+}
+export const addMonth = (month: string, n: number) => {
+  const [y, m] = month.split('-').map(Number);
+  return dayOf(new Date(y, m - 1 + n, 1)).slice(0, 7);
+};
+/** 막대 위 글자. 1,950을 2.0L로 올려 적으면 목표를 채운 것처럼 보이므로 버림한다 */
+export const liters = (ml: number) => `${(Math.floor(ml / 100) / 10).toFixed(1)}L`;
+
 export const num = (n: number) => Math.round(n).toLocaleString('ko-KR');
 export function dayLabel(day: string) {
   return new Date(`${day}T12:00`).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });

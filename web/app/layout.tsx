@@ -9,6 +9,8 @@ export const viewport: Viewport = {
   width: 'device-width', initialScale: 1, viewportFit: 'cover',
   themeColor: [{ media: '(prefers-color-scheme: light)', color: '#F4F8FB' }, { media: '(prefers-color-scheme: dark)', color: '#0B1D2A' }],
 };
+// 고른 밝기를 첫 화면 전에 입혀 흰 화면이 번쩍이지 않게 한다
+const LOOK = "try{var l=localStorage.getItem('look');if(l=='dark'||l=='light')document.documentElement.dataset.look=l}catch(e){}";
 export default function Root({ children }: { children: ReactNode }) {
-  return <html lang="ko"><body><Shell>{children}</Shell></body></html>;
+  return <html lang="ko" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: LOOK }} /></head><body><Shell>{children}</Shell></body></html>;
 }
